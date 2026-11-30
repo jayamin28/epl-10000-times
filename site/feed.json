@@ -5,7 +5,7 @@
   "matches_played": 120,
   "matches_remaining": 260,
   "data_through": "2026-11-29",
-  "generated_at": "2026-11-30T04:48:25Z",
+  "generated_at": "2026-11-30T16:09:37Z",
   "n_sims": 10000,
   "seed": 2026,
   "sigma": 65.0,
@@ -55,13 +55,13 @@
    {
     "gate": "results_never_vanish",
     "status": "pass",
-    "detail": "120 results now, 115 at the last run",
+    "detail": "120 results now, 120 at the last run",
     "blocking": true
    },
    {
     "gate": "table_matches_official_positions",
-    "status": "warn",
-    "detail": "Man City: ours 2, feed 3; Brighton: ours 3, feed 2; Tottenham: ours 8, feed 10; Hull: ours 9, feed 11; Everton: ours 10, feed 9",
+    "status": "pass",
+    "detail": "all 20 positions agree",
     "blocking": false
    }
   ],
@@ -81,8 +81,8 @@
   "noise_note": "Two runs of the same data can differ by about 1.3 points. Changes under 3 points are not news.",
   "badge_colours_verified": false,
   "reconstructed": false,
-  "run_id": "46355410083",
-  "commit": "8b31a7b8d05a976cb906fa253c5beaa3d0237f58",
+  "run_id": "46458321594",
+  "commit": "949fe3f10b4683218466633ee3320b0248595688",
   "telemetry": {
    "seasons": 10000,
    "matches": 2600000,
