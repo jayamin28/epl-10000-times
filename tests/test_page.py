@@ -130,6 +130,7 @@ def test_universe_picker_shows_where_your_club_finished(browser, site_with_unive
     try:
         page, errors = open_page(browser, url, 1280)
         page.wait_for_selector("#uni-gw option", state="attached")
+        page.select_option("#uni-gw", "10")  # the fixture is built from gw10; later gameweeks are on the copied site too
         page.select_option("#pick", "Liverpool")
         page.fill("#uni-n", "2324")
         page.click("#uni-form button[type=submit]")
