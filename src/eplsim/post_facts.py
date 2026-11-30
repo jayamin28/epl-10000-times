@@ -4,6 +4,9 @@
     python -m eplsim.post_facts --out posts/facts.md    write it to a file
     python -m eplsim.post_facts --check draft.md        list any number in a draft that the fact sheet does not hold
 
+Week-on-week changes come from the snapshot of the gameweek the movers are measured from
+(site/snapshots/mwN.json, written by the scheduled run), so every "was" on the sheet is a published number.
+
 The writer (a person or an AI agent) picks the angles and the words. The numbers come only from here,
 already rounded and phrased the way posts use them ("66%", "1 in 19", "2 of 10,000"). The check is
 deliberately blunt: a number in the draft that appears nowhere on the fact sheet fails, so an invented or
@@ -59,7 +62,49 @@ def ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
-def fact_sheet(feed: dict) -> str:
+def change(before: float, after: float) -> str:
+    """A move in percentage points, the way a card's change indicator prints it: whole points from 1, else one decimal."""
+    d = (after - before) * 100
+    if abs(d) < 0.05:
+        return "no change"
+    size = f"{abs(d):.0f}" if abs(d) >= 0.95 else f"{abs(d):.1f}"
+    return f"{'up' if d > 0 else 'down'} {size} point{'' if size == '1' else 's'}"
+
+
+def gained(before: int, after: int) -> str:
+    return f"up {after - before}" if after > before else "no change"
+
+
+def was(before: float, after: float) -> str:
+    return f"{pct(after)} (was {pct(before)}, {change(before, after)})"
+
+
+def changes(feed: dict, prev: dict) -> list[str]:
+    """Every club's headline odds against the earlier snapshot, so any stat on a card can carry its change."""
+    since = int(prev["meta"]["matchweek"])
+    p = {c["team"]: c for c in prev["clubs"]}
+    L = ["", f"## Change since Gameweek {since} (every club, for change indicators)", "",
+         "| Club | Table place | Points | Win the league | Top four | Go down |", "|---|---|---|---|---|---|"]
+    for c in feed["clubs"]:
+        b = p.get(c["team"])
+        if not b:
+            continue
+        mv = int(b["table_pos"]) - int(c["table_pos"])
+        place = (f"{ordinal(int(c['table_pos']))} (was {ordinal(int(b['table_pos']))}, "
+                 + (f"{'up' if mv > 0 else 'down'} {abs(mv)} place{'s' if abs(mv) > 1 else ''})" if mv else "no change)"))
+        L.append(f"| {c['team']} | {place} | {c['pts_now']} (was {b['pts_now']}, {gained(int(b['pts_now']), int(c['pts_now']))}) | "
+                 f"{was(b['title'], c['title'])} | {was(b['top4'], c['top4'])} | {was(b['relegated'], c['relegated'])} |")
+    pm, mn = prev.get("magic_numbers") or {}, feed.get("magic_numbers") or {}
+    for key, label in (("title", "Win the league"), ("top4", "Finish top four"), ("top5", "Finish top five"),
+                       ("safety", "Stay up (17th)")):
+        if key in pm and key in mn:
+            a, b = mn[key]["mode"], pm[key]["mode"]
+            L.append(f"- Magic number, {label.lower()}: {a} (was {b}, "
+                     + (f"{'up' if a > b else 'down'} {abs(a - b)})" if a != b else "no change)"))
+    return L
+
+
+def fact_sheet(feed: dict, prev: dict | None = None) -> str:
     m = feed["meta"]
     n = int(m["n_sims"])
     gw = int(m["matchweek"])
@@ -92,6 +137,9 @@ def fact_sheet(feed: dict) -> str:
                  f"({'up' if r['change'] > 0 else 'down'} {round(abs(r['change']) * 100)} points)")
     if not mv.get("rows"):
         L.append("No move of 3 points or more. Rule C4.1: don't headline a smaller one.")
+
+    if prev:
+        L += changes(feed, prev)
 
     L += ["", "## The table lies (table place against model rank)", ""]
     for r in (feed.get("table_lies") or [])[:3]:
@@ -149,13 +197,21 @@ def check(draft: str, sheet: str) -> list[str]:
     return sorted(numbers(draft) - allowed, key=lambda s: (len(s), s))
 
 
+def previous(feed: dict, feed_path: Path) -> dict | None:
+    """The snapshot the week's movers are measured from: site/snapshots/mwN.json next to the feed."""
+    since = (feed.get("movers") or {}).get("since_matchweek")
+    path = feed_path.parent / "snapshots" / f"mw{since}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if since and path.exists() else None
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--feed", default="site/feed.json")
     ap.add_argument("--out", default=None)
     ap.add_argument("--check", default=None, help="a draft post to check against the fact sheet")
     a = ap.parse_args(argv)
-    sheet = fact_sheet(json.loads(Path(a.feed).read_text(encoding="utf-8")))
+    feed = json.loads(Path(a.feed).read_text(encoding="utf-8"))
+    sheet = fact_sheet(feed, previous(feed, Path(a.feed)))
     if a.check:
         bad = check(Path(a.check).read_text(encoding="utf-8"), sheet)
         if bad:

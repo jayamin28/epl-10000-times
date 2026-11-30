@@ -44,3 +44,27 @@ def test_fact_sheet_from_the_committed_feed_holds_every_headline_number():
     assert "—" not in sheet
     # a draft built only from the sheet passes its own check
     assert pf.check(sheet, sheet) == []
+
+
+def test_changes_are_phrased_for_change_indicators():
+    assert pf.change(0.5073, 0.3786) == "down 13 points"
+    assert pf.change(0.0926, 0.0868) == "down 0.6 points"
+    assert pf.change(0.2467, 0.3558) == "up 11 points"
+    assert pf.change(0.40, 0.4002) == "no change"
+    assert pf.change(0.020, 0.008) == "down 1 point"
+    assert pf.was(0.5073, 0.3786) == "38% (was 51%, down 13 points)"
+
+
+@pytest.mark.skipif(not FEED.exists(), reason="needs a committed feed")
+def test_change_section_agrees_with_the_movers():
+    feed = json.loads(FEED.read_text(encoding="utf-8"))
+    prev = pf.previous(feed, FEED)
+    if prev is None:
+        pytest.skip("no earlier snapshot")
+    sheet = pf.fact_sheet(feed, prev)
+    assert f"## Change since Gameweek {feed['movers']['since_matchweek']}" in sheet
+    # every mover's before and after is the same number in the change table
+    for r in feed["movers"]["rows"]:
+        if r["race"] in ("title", "top4", "relegated"):
+            assert pf.was(r["before"], r["after"]) in sheet, r
+    assert pf.check(sheet, sheet) == []
