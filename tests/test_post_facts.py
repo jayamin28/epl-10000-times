@@ -51,8 +51,11 @@ def test_changes_are_phrased_for_change_indicators():
     assert pf.change(0.0926, 0.0868) == "down 0.6 points"
     assert pf.change(0.2467, 0.3558) == "up 11 points"
     assert pf.change(0.40, 0.4002) == "no change"
-    assert pf.change(0.020, 0.008) == "down 1 point"
+    assert pf.change(0.020, 0.008) == "down 1.2 points"
+    assert pf.change(0.8020, 0.7760) == "down 2.6 points"   # inside the noise: never rounded up to 3
     assert pf.was(0.5073, 0.3786) == "38% (was 51%, down 13 points)"
+    assert pf.was(0.0926, 0.0868) == "8.7% (was 9.3%, down 0.6 points, within noise)"
+    assert pf.within_noise(0.40, 0.4299) and not pf.within_noise(0.40, 0.43) and not pf.within_noise(0.40, 0.4002)
 
 
 @pytest.mark.skipif(not FEED.exists(), reason="needs a committed feed")

@@ -22,6 +22,8 @@ import re
 import sys
 from pathlib import Path
 
+from .metrics import MOVER_THRESHOLD
+
 RACE_NAMES = {"title": "win the league", "top4": "finish top four", "top5": "finish top five", "relegated": "go down"}
 ALWAYS_ALLOWED = {"10000", "1", "2010"}  # "1 to 10,000", "since 2010"
 
@@ -63,11 +65,12 @@ def ordinal(n: int) -> str:
 
 
 def change(before: float, after: float) -> str:
-    """A move in percentage points, the way a card's change indicator prints it: whole points from 1, else one decimal."""
+    """A move in percentage points, the way a card's change indicator prints it: whole points for a real move
+    (3 or more), one decimal inside the noise, so "down 2.6" never rounds up to look like news."""
     d = (after - before) * 100
     if abs(d) < 0.05:
         return "no change"
-    size = f"{abs(d):.0f}" if abs(d) >= 0.95 else f"{abs(d):.1f}"
+    size = f"{abs(d):.0f}" if abs(d) >= MOVER_THRESHOLD * 100 - 1e-9 else f"{abs(d):.1f}"
     return f"{'up' if d > 0 else 'down'} {size} point{'' if size == '1' else 's'}"
 
 
@@ -75,8 +78,14 @@ def gained(before: int, after: int) -> str:
     return f"up {after - before}" if after > before else "no change"
 
 
+def within_noise(before: float, after: float) -> bool:
+    """Odds that moved less than the movers threshold (3 points): two runs on the same data can differ by about
+    1.3 points, so the move isn't news. Cards and the page show it grey, "within noise" (Jay, 30 Nov)."""
+    return 0.0005 <= abs(after - before) < MOVER_THRESHOLD - 1e-12   # the movers list uses the same edge
+
+
 def was(before: float, after: float) -> str:
-    return f"{pct(after)} (was {pct(before)}, {change(before, after)})"
+    return f"{pct(after)} (was {pct(before)}, {change(before, after)}{', within noise' if within_noise(before, after) else ''})"
 
 
 def changes(feed: dict, prev: dict) -> list[str]:
@@ -84,6 +93,7 @@ def changes(feed: dict, prev: dict) -> list[str]:
     since = int(prev["meta"]["matchweek"])
     p = {c["team"]: c for c in prev["clubs"]}
     L = ["", f"## Change since Gameweek {since} (every club, for change indicators)", "",
+         "Odds that moved less than 3 points are marked \"within noise\": show them grey, not green or red.", "",
          "| Club | Table place | Points | Win the league | Top four | Go down |", "|---|---|---|---|---|---|"]
     for c in feed["clubs"]:
         b = p.get(c["team"])

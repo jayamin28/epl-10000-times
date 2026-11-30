@@ -364,7 +364,9 @@ footer { color: var(--muted); font-size: 14px; display: flex; flex-direction: co
   function tile(label, value, note, change) { return '<div class="card tile"><div class="label">' + label + '</div><div class="value num">' + value + "</div>" + (change || "") + '<div class="note">' + note + "</div></div>"; }
 
   /* Change since the previous gameweek, read from history.json (the same numbers the fact sheet uses).
-     Odds move in percentage points: whole points from 1, one decimal below, "no change" under 0.05. */
+     Odds move in percentage points. Under 3 points is inside the dice noise (two runs of the same data differ by
+     about 1.3): grey, one decimal, "within noise". 3 or more is news: whole points, green or red. */
+  var NOISE = 3;
   function prevAt() {
     if (!hist) return -1;
     var i = hist.matchweeks.map(function (w) { return w.matchweek; }).indexOf(feed.meta.matchweek);
@@ -374,7 +376,7 @@ footer { color: var(--muted); font-size: 14px; display: flex; flex-direction: co
     var i = prevAt(), s = hist && hist.clubs[team];
     return i < 0 || !s || !s[key] || s[key][i] === null || s[key][i] === undefined ? null : s[key][i];
   }
-  function size(d) { return Math.abs(d) >= 0.95 ? String(Math.round(Math.abs(d))) : Math.abs(d).toFixed(1); }
+  function size(d, kind) { var whole = kind === "p" ? Math.abs(d) >= NOISE - 1e-9 : Math.abs(d) >= 0.95; return whole ? String(Math.round(Math.abs(d))) : Math.abs(d).toFixed(1); }
   /* kind: "p" odds, "place" table place, "n" a count of points. goodUp: is a rise good news for the club? */
   function delta(b, a, kind, goodUp, long, neutral) {
     if (b === null || b === undefined) return "";
@@ -384,10 +386,10 @@ footer { color: var(--muted); font-size: 14px; display: flex; flex-direction: co
     if (Math.abs(d) < 0.05) {
       return '<span class="dlt flat" data-delta="0" title="No change since Gameweek ' + since + '">&#9679;' + (long ? " no change since GW" + since : "") + "</span>";
     }
-    var up = d > 0, n = size(d), good = up === (goodUp !== false);
-    var said = (up ? "Up " : "Down ") + n + " " + unit + (n === "1" ? "" : "s") + " since Gameweek " + since;
-    var shown = long ? (up ? "up " : "down ") + n + (kind === "place" ? " place" + (n === "1" ? "" : "s") : kind === "n" ? " pt" + (n === "1" ? "" : "s") : " pts") + " since GW" + since : n;
-    return '<span class="dlt ' + (neutral ? "flat" : good ? "good" : "bad") + '" data-delta="' + (up ? "" : "-") + n + '" title="' + said + '" aria-label="' + said + '">' + (up ? "&#9650;" : "&#9660;") + " " + shown + "</span>";
+    var up = d > 0, n = size(d, kind), good = up === (goodUp !== false), noise = kind === "p" && Math.abs(d) < NOISE - 1e-9;
+    var said = (up ? "Up " : "Down ") + n + " " + unit + (n === "1" ? "" : "s") + " since Gameweek " + since + (noise ? ", within noise" : "");
+    var shown = long ? (up ? "up " : "down ") + n + (kind === "place" ? " place" + (n === "1" ? "" : "s") : kind === "n" ? " pt" + (n === "1" ? "" : "s") : " pts") + (noise ? ", within noise" : " since GW" + since) : n;
+    return '<span class="dlt ' + (neutral || noise ? "flat" : good ? "good" : "bad") + '" data-delta="' + (up ? "" : "-") + n + '" title="' + said + '" aria-label="' + said + '">' + (up ? "&#9650;" : "&#9660;") + " " + shown + "</span>";
   }
   function odds(team, key, long) { return delta(before(team, key), byTeam[team][key], "p", key !== "relegated", long); }
   function arrow(dir) {
@@ -489,7 +491,7 @@ footer { color: var(--muted); font-size: 14px; display: flex; flex-direction: co
     $("races").querySelector("tbody").innerHTML = feed.clubs.map(function (c) {
       return '<tr data-team="' + esc(c.team) + '"><td>' + club(c.team) + '</td><td class="num">' + ordinal(c.table_pos) + delta(before(c.team, "table_pos"), c.table_pos, "place", true) + '</td><td class="num">' + c.pts_now + '</td><td class="num">' + c.exp_pts.toFixed(1) + delta(before(c.team, "exp_pts"), c.exp_pts, "n", true) + "</td>" + cell(c, "title") + cell(c, "top4") + cell(c, "top5") + cell(c, "relegated") + "</tr>";
     }).join("");
-    $("races-note").textContent = (prevAt() >= 0 ? "Arrows show the change since Gameweek " + hist.matchweeks[prevAt()].matchweek + ": green is good news for that club, red is bad, a dot is no change. Odds move in percentage points. " : "") + "0% means it never happened in " + feed.meta.n_sims.toLocaleString("en-GB") + " universes, not that it can't. Clubs level on points, goal difference and goals scored were separated by head-to-head results, as the league's rules say.";
+    $("races-note").textContent = (prevAt() >= 0 ? "Arrows show the change since Gameweek " + hist.matchweeks[prevAt()].matchweek + ": green is good news for that club, red is bad. Grey is a move under 3 points, which is within the noise of the dice, or a dot for no change. Odds move in percentage points. " : "") + "0% means it never happened in " + feed.meta.n_sims.toLocaleString("en-GB") + " universes, not that it can't. Clubs level on points, goal difference and goals scored were separated by head-to-head results, as the league's rules say.";
   }
 
   function renderMovers() {

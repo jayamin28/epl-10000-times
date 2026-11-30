@@ -181,7 +181,13 @@ def test_change_indicators_match_the_fact_sheet(server, browser):
         label = page.get_attribute(f'#races tr[data-team="{r["team"]}"] td:nth-child({cols[r["race"]] + 1}) .dlt', "aria-label")
         expected = pf.change(r["before"], r["after"]).replace(" point", " percentage point")   # "down 13 percentage points"
         assert label.lower() == f"{expected} since gameweek {since}", (r, label)
-    # the first gameweek has nothing to compare with: no arrows
+    # a move under 3 points is grey and says so; the fact sheet marks the same one "within noise"
+    lv = next(c for c in feed["clubs"] if c["team"] == "Liverpool")
+    prev = {k: v[-2] for k, v in hist["clubs"]["Liverpool"].items()}
+    cell = page.locator('#races tr[data-team="Liverpool"] td:nth-child(5) .dlt')
+    if pf.within_noise(prev["title"], lv["title"]):
+        assert "flat" in cell.get_attribute("class") and cell.get_attribute("aria-label").endswith("within noise")
+        # the first gameweek has nothing to compare with: no arrows
     page.select_option("#mw", str(hist["matchweeks"][0]["matchweek"]))
     page.wait_for_timeout(600)
     assert page.eval_on_selector_all(".dlt", "els => els.length") == 0
