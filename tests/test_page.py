@@ -161,3 +161,28 @@ def test_visit_counter_is_wired_but_silent_off_the_live_site(server, browser):
     page.wait_for_timeout(300)
     assert not sent and not errors, (sent, errors)
     assert "no cookies" in page.text_content("footer")
+
+
+def test_change_indicators_match_the_fact_sheet(server, browser):
+    """Every arrow on the page is the change the fact sheet prints (Jay, 30 Nov): same numbers, same rounding."""
+    import json
+    from eplsim import post_facts as pf
+    feed = json.loads((SITE / "feed.json").read_text(encoding="utf-8"))
+    hist = json.loads((SITE / "history.json").read_text(encoding="utf-8"))
+    if len(hist["matchweeks"]) < 2:
+        pytest.skip("needs two gameweeks")
+    page, errors = open_page(browser, server, 1280)
+    since = hist["matchweeks"][-2]["matchweek"]
+    assert f"since Gameweek {since}" in page.inner_text("#races-note")
+    cols = {"title": 4, "top4": 5, "top5": 6, "relegated": 7}
+    for r in feed["movers"]["rows"]:
+        if r["race"] not in cols:
+            continue
+        label = page.get_attribute(f'#races tr[data-team="{r["team"]}"] td:nth-child({cols[r["race"]] + 1}) .dlt', "aria-label")
+        expected = pf.change(r["before"], r["after"]).replace(" point", " percentage point")   # "down 13 percentage points"
+        assert label.lower() == f"{expected} since gameweek {since}", (r, label)
+    # the first gameweek has nothing to compare with: no arrows
+    page.select_option("#mw", str(hist["matchweeks"][0]["matchweek"]))
+    page.wait_for_timeout(600)
+    assert page.eval_on_selector_all(".dlt", "els => els.length") == 0
+    assert errors == []
