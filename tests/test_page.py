@@ -192,3 +192,19 @@ def test_change_indicators_match_the_fact_sheet(server, browser):
     page.wait_for_timeout(600)
     assert page.eval_on_selector_all(".dlt", "els => els.length") == 0
     assert errors == []
+
+
+def test_heatmap_club_code_makes_that_club_your_club(server, browser):
+    page, errors = open_page(browser, server, 1280)
+    try:
+        page.evaluate("localStorage.clear()")
+        start = page.eval_on_selector("#pick", "s => s.value")
+        other = page.eval_on_selector_all(".mpick", "bs => bs.map(b => b.dataset.team)")
+        target = next(t for t in other if t != start)
+        page.click(f'.mpick[data-team="{target}"]')
+        assert page.eval_on_selector("#pick", "s => s.value") == target
+        assert page.eval_on_selector(f'.mrow[data-team="{target}"]', "r => r.querySelector('.mpick').getAttribute('aria-pressed')") == "true"
+        assert target in page.inner_text("#club-head")
+        assert not errors, errors
+    finally:
+        page.close()
