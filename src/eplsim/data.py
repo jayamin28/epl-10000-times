@@ -154,6 +154,8 @@ def reconcile(sources: dict[str, list[Match]]) -> tuple[list[Match], dict]:
         else:
             report["agreed"] += 1
         out.append(Match(m.season, m.gameweek, m.date, m.home, m.away, score[0], score[1]))
+    # newest result each source holds, so a source that still answers but has stopped updating shows up (H22)
+    report["latest"] = {n: max((m.date for m in ms if m.played and m.date), default=None) for n, ms in sources.items()}
     return out, report
 
 

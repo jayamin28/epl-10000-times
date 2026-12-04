@@ -100,7 +100,8 @@ def run(data_dir: Path, out_dir: Path, site_dir: Path, current_dir: Path | None 
     positions, fpl_results = _fpl_positions(current_dir, season)
     if as_of is None:
         checks = gates.run_gates(current, league_table(current), now.date(), postponed,
-                                 previous["matches_played"] if previous else None, manifest, positions, fpl_results)
+                                 previous["matches_played"] if previous else None, manifest, positions, fpl_results,
+                                 rec.get("latest"))
     else:
         checks = [gates.fixture_list(current)]
         if checks[0]["status"] == "fail":

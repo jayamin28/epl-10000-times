@@ -102,7 +102,7 @@ def test_clubs_level_on_everything_may_swap_places():
 def test_run_gates_passes_on_the_frozen_season(current):
     out = gates.run_gates(current, league_table(current), TODAY, set(), None, None, None, None)
     assert [r["gate"] for r in out] == ["fixture_list", "sources_reachable", "no_stale_results", "results_never_vanish",
-                                        "table_matches_official_positions"]
+                                        "table_matches_official_positions", "sources_fresh"]
     assert not any(r["status"] == "fail" for r in out)
 
 
@@ -121,4 +121,30 @@ def test_a_warning_does_not_stop_the_run(current):
     a, b = table[0]["team"], table[5]["team"]
     official[a], official[b] = official[b], official[a]
     out = gates.run_gates(current, table, TODAY, set(), None, None, official, played)
-    assert out[-1]["status"] == "warn"
+    assert {r["gate"]: r["status"] for r in out}["table_matches_official_positions"] == "warn"
+
+
+def test_a_quiet_source_warns_through_run_gates_without_stopping_the_run(current):
+    latest = {"fpl": "2026-11-09", "mirror": "2026-11-09", "openfootball": "2026-09-21"}
+    out = gates.run_gates(current, league_table(current), TODAY, set(), None, None, None, None, latest)
+    assert {r["gate"]: r["status"] for r in out}["sources_fresh"] == "warn"
+
+
+def test_sources_fresh_flags_a_source_that_stopped_updating_without_blocking():
+    r = gates.sources_fresh({"fpl": "2026-12-03", "mirror": "2026-12-03", "openfootball": "2026-09-21"})
+    assert r["status"] == "warn" and r["blocking"] is False
+    assert "openfootball: newest result 2026-09-21, 73 days behind" in r["detail"]
+
+
+def test_sources_fresh_passes_within_the_lag_and_skips_without_two_sources():
+    assert gates.sources_fresh({"fpl": "2026-12-03", "mirror": "2026-11-28"})["status"] == "pass"
+    assert gates.sources_fresh({"fpl": "2026-12-03", "openfootball": None})["status"] == "skipped"
+    assert gates.sources_fresh(None)["status"] == "skipped"
+
+
+def test_reconcile_reports_each_sources_newest_result(matches):
+    from eplsim.data import reconcile
+    cur = [m for m in matches if m.season == "2026-27"]
+    stale = [replace(m, home_goals=None, away_goals=None) if m.played and m.date > "2026-09-21" else m for m in cur]
+    _, rep = reconcile({"a": cur, "b": cur, "c": stale})
+    assert rep["latest"]["c"] <= "2026-09-21" < rep["latest"]["a"] == rep["latest"]["b"]

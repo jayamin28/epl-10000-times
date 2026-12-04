@@ -58,6 +58,24 @@ def sources_reachable(manifest: dict | None) -> dict:
     return _result("sources_reachable", len(ok) >= 2, f"reached: {', '.join(ok) or 'none'}")
 
 
+def sources_fresh(latest: dict[str, str | None] | None, max_lag_days: int = 7) -> dict:
+    """A source that still answers but whose newest result is far behind the freshest source has gone quiet (H22).
+
+    Not blocking: the majority vote already keeps such a source from deciding a score. The point is that it is
+    seen, every morning, instead of hiding behind the vote.
+    """
+    name = "sources_fresh"
+    dated = {n: d for n, d in (latest or {}).items() if d}
+    if len(dated) < 2:
+        return {"gate": name, "status": "skipped", "detail": "fewer than two sources hold results", "blocking": False}
+    newest = max(dated.values())
+    behind = {n: (date.fromisoformat(newest) - date.fromisoformat(d)).days for n, d in dated.items()}
+    quiet = sorted((n for n, lag in behind.items() if lag > max_lag_days), key=lambda n: -behind[n])
+    detail = ("every source within " + str(max_lag_days) + " days of the newest result" if not quiet else
+              "; ".join(f"{n}: newest result {dated[n]}, {behind[n]} days behind" for n in quiet))
+    return _result(name, not quiet, detail, blocking=False)
+
+
 def table_matches_official_positions(table: list[dict], fpl_positions: dict[str, int] | None,
                                      fpl_results: int | None, results: int) -> dict:
     """Our table order against the positions the official feed publishes.
@@ -86,7 +104,7 @@ def table_matches_official_positions(table: list[dict], fpl_positions: dict[str,
 
 def run_gates(current: list[Match], table: list[dict], today: date, postponed: set[tuple[str, str]],
               played_before: int | None, manifest: dict | None, fpl_positions: dict[str, int] | None,
-              fpl_results: int | None) -> list[dict]:
+              fpl_results: int | None, latest: dict[str, str | None] | None = None) -> list[dict]:
     """Run every gate. Raises GateError naming the blocking gates that failed."""
     played = sum(m.played for m in current)
     results = [
@@ -95,6 +113,7 @@ def run_gates(current: list[Match], table: list[dict], today: date, postponed: s
         no_stale_results(current, today, postponed),
         results_never_vanish(played, played_before),
         table_matches_official_positions(table, fpl_positions, fpl_results, played),
+        sources_fresh(latest),
     ]
     failed = [r for r in results if r["status"] == "fail"]
     if failed:
