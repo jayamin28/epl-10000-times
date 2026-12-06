@@ -207,9 +207,13 @@ def check(draft: str, sheet: str) -> list[str]:
     return sorted(numbers(draft) - allowed, key=lambda s: (len(s), s))
 
 
-def previous(feed: dict, feed_path: Path) -> dict | None:
-    """The snapshot the week's movers are measured from: site/snapshots/mwN.json next to the feed."""
-    since = (feed.get("movers") or {}).get("since_matchweek")
+def previous(feed: dict, feed_path: Path, since: int | None = None) -> dict | None:
+    """The snapshot changes are measured from: site/snapshots/mwN.json next to the feed.
+
+    By default the week the movers use (the gameweek before). `since` picks an earlier one, for a post that
+    covers two gameweeks and should show the change since the last post.
+    """
+    since = since or (feed.get("movers") or {}).get("since_matchweek")
     path = feed_path.parent / "snapshots" / f"mw{since}.json"
     return json.loads(path.read_text(encoding="utf-8")) if since and path.exists() else None
 
@@ -219,9 +223,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--feed", default="site/feed.json")
     ap.add_argument("--out", default=None)
     ap.add_argument("--check", default=None, help="a draft post to check against the fact sheet")
+    ap.add_argument("--since", type=int, default=None, help="measure changes from this gameweek (default: the one before)")
     a = ap.parse_args(argv)
     feed = json.loads(Path(a.feed).read_text(encoding="utf-8"))
-    sheet = fact_sheet(feed, previous(feed, Path(a.feed)))
+    sheet = fact_sheet(feed, previous(feed, Path(a.feed), a.since))
     if a.check:
         bad = check(Path(a.check).read_text(encoding="utf-8"), sheet)
         if bad:

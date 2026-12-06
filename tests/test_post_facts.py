@@ -71,3 +71,13 @@ def test_change_section_agrees_with_the_movers():
         if r["race"] in ("title", "top4", "relegated"):
             assert pf.was(r["before"], r["after"]) in sheet, r
     assert pf.check(sheet, sheet) == []
+
+
+def test_since_measures_changes_from_an_earlier_gameweek():
+    feed = json.loads(FEED.read_text())
+    mw = int(feed["meta"]["matchweek"])
+    if mw < 3 or not (FEED.parent / "snapshots" / f"mw{mw - 2}.json").exists():
+        pytest.skip("needs two earlier snapshots")
+    prev = pf.previous(feed, FEED, mw - 2)
+    assert int(prev["meta"]["matchweek"]) == mw - 2
+    assert f"## Change since Gameweek {mw - 2}" in pf.fact_sheet(feed, prev)
