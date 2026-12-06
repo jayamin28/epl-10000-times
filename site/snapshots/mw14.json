@@ -5,7 +5,7 @@
   "matches_played": 140,
   "matches_remaining": 240,
   "data_through": "2026-12-06",
-  "generated_at": "2026-12-06T20:02:57Z",
+  "generated_at": "2026-12-06T20:07:23Z",
   "n_sims": 10000,
   "seed": 2026,
   "sigma": 65.0,
@@ -55,7 +55,7 @@
    {
     "gate": "results_never_vanish",
     "status": "pass",
-    "detail": "140 results now, 139 at the last run",
+    "detail": "140 results now, 140 at the last run",
     "blocking": true
    },
    {
@@ -87,8 +87,8 @@
   "noise_note": "Two runs of the same data can differ by about 1.3 points. Changes under 3 points are not news.",
   "badge_colours_verified": false,
   "reconstructed": false,
-  "run_id": "47694937981",
-  "commit": "758588b9e1708369fa11cdfa70871ee066ae0d5c",
+  "run_id": "47695419498",
+  "commit": "7e633085cbb6114a540c6c50111ac230586356d0",
   "telemetry": {
    "seasons": 10000,
    "matches": 2400000,
@@ -113,7 +113,7 @@
     "points": 13,
     "team": "Crystal Palace"
    },
-   "seconds": 0.3,
+   "seconds": 0.31,
    "full_runs": 31,
    "seasons_incl_match_pricing": 310000
   }
