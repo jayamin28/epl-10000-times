@@ -31,6 +31,8 @@ def test_every_repo_path_the_agent_files_name_exists():
     for path in set(re.findall(r"`((?:src|docs|site|outputs|\.github|\.claude)/[\w./-]+?)`", text)):
         if "NN" in path:
             continue
+        if path.startswith(".claude/skills/") and not (ROOT / ".claude/skills").exists():
+            continue  # the author's caption skill stays in the private repo; the public copy has no skills folder
         assert (ROOT / path.rstrip("/")).exists(), path
 
 

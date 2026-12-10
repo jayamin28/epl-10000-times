@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     env:
       PYTHONPATH: src
     steps:
@@ -73,14 +73,39 @@ jobs:
             git push
           fi
 
+      # Publish on every run, not only when a result arrived: if a publish ever fails (it did on 4 Dec),
+      # the next morning puts the latest numbers up anyway instead of waiting for the next result.
       - uses: actions/configure-pages@v6
-        if: steps.week.outputs.changed == 'true'
 
       - uses: actions/upload-pages-artifact@v5
-        if: steps.week.outputs.changed == 'true'
         with:
           path: site
 
       - id: deploy
-        if: steps.week.outputs.changed == 'true'
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      # The live page must show this run's numbers. Pages can take a few minutes to update.
+      - name: Check the live page has this run's data
+        env:
+          PAGE_URL: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
+        run: |
+          python - <<'PY'
+          import json, os, time, urllib.request
+          want = json.load(open("site/feed.json"))["meta"]["generated_at"]
+          url = os.environ["PAGE_URL"].rstrip("/") + "/feed.json?run=" + os.environ["GITHUB_RUN_ID"]
+          for attempt in range(20):
+              try:
+                  got = json.load(urllib.request.urlopen(url, timeout=20))["meta"]["generated_at"]
+              except Exception as e:
+                  got = f"unreadable ({e})"
+              if got == want:
+                  print(f"Live page is current: {got}"); break
+              print(f"Live page shows {got}, expected {want}; waiting"); time.sleep(30)
+          else:
+              raise SystemExit(f"The live page did not update to {want} within 10 minutes")
+          PY
