@@ -5,7 +5,7 @@
   "matches_played": 160,
   "matches_remaining": 220,
   "data_through": "2026-12-21",
-  "generated_at": "2026-12-21T22:43:04Z",
+  "generated_at": "2026-12-23T14:42:51Z",
   "n_sims": 10000,
   "seed": 2026,
   "sigma": 65.0,
@@ -55,13 +55,13 @@
    {
     "gate": "results_never_vanish",
     "status": "pass",
-    "detail": "160 results now, 159 at the last run",
+    "detail": "160 results now, 160 at the last run",
     "blocking": true
    },
    {
     "gate": "table_matches_official_positions",
-    "status": "warn",
-    "detail": "Leeds: ours 5, feed 7; Brentford: ours 6, feed 5; Aston Villa: ours 7, feed 9; Newcastle: ours 8, feed 10; Hull: ours 9, feed 6",
+    "status": "pass",
+    "detail": "all 20 positions agree",
     "blocking": false
    },
    {
@@ -87,8 +87,8 @@
   "noise_note": "Two runs of the same data can differ by about 1.3 points. Changes under 3 points are not news.",
   "badge_colours_verified": false,
   "reconstructed": false,
-  "run_id": "50916891954",
-  "commit": "b54860268cdd8b0e54eda66d7a7412ddc69f635a",
+  "run_id": "51358835611",
+  "commit": "25efe597e4680541c08df5c07410e1213878d93b",
   "telemetry": {
    "seasons": 10000,
    "matches": 2200000,
@@ -113,7 +113,7 @@
     "points": 12,
     "team": "Ipswich"
    },
-   "seconds": 0.32,
+   "seconds": 0.23,
    "full_runs": 31,
    "seasons_incl_match_pricing": 310000
   }
