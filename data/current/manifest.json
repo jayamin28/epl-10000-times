@@ -1,7 +1,7 @@
 {
   "season": "2026-27",
-  "fetched_at": "2026-12-28T11:32:47Z",
-  "fetched_on": "2026-12-28",
+  "fetched_at": "2026-12-30T14:56:30Z",
+  "fetched_on": "2026-12-30",
   "sources": {
     "fpl": {
       "ok": true,
@@ -12,11 +12,11 @@
           "ok": true
         }
       ],
-      "sha": "b133bd3d09c00600"
+      "sha": "0bed0bec5e875463"
     },
     "mirror": {
       "ok": true,
-      "sha": "ddb6bf9de3be2724",
+      "sha": "17a356dd5c1ea09d",
       "gameweek_files": 38
     },
     "openfootball": {
