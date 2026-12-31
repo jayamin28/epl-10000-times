@@ -1,21 +1,21 @@
 code,id,name,short_name,position
 3,1,Arsenal,ARS,1
-7,2,Aston Villa,AVL,5
-91,3,Bournemouth,BOU,12
-94,4,Brentford,BRE,7
+7,2,Aston Villa,AVL,8
+91,3,Bournemouth,BOU,10
+94,4,Brentford,BRE,6
 36,5,Brighton,BHA,3
-8,6,Chelsea,CHE,8
-9,7,Coventry City,COV,16
+8,6,Chelsea,CHE,7
+9,7,Coventry City,COV,17
 31,8,Crystal Palace,CRY,19
 11,9,Everton,EVE,14
 54,10,Fulham,FUL,18
-88,11,Hull City,HUL,9
+88,11,Hull City,HUL,11
 40,12,Ipswich Town,IPS,20
-2,13,Leeds,LEE,6
+2,13,Leeds,LEE,5
 14,14,Liverpool,LIV,4
 43,15,Man City,MCI,2
-1,16,Man Utd,MUN,17
-4,17,Newcastle,NEW,10
+1,16,Man Utd,MUN,15
+4,17,Newcastle,NEW,9
 17,18,Nott'm Forest,NFO,13
-6,19,Spurs,TOT,11
-56,20,Sunderland,SUN,15
+6,19,Spurs,TOT,12
+56,20,Sunderland,SUN,16
