@@ -45,6 +45,11 @@
    "matchweek": 18,
    "matches_played": 180,
    "file": "universes/2026-27/gw18.json"
+  },
+  {
+   "matchweek": 19,
+   "matches_played": 181,
+   "file": "universes/2026-27/gw19.json"
   }
  ]
 }

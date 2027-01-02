@@ -1,5 +1,5 @@
 gameweek,kickoff_time,home_team,home_score,away_score,away_team,finished,match_id
-19,2027-01-01T20:00:00,2.0,,,11.0,False,26-27-prem-leeds-united-vs-everton
+19,2027-01-01T20:00:00,2.0,3.0,0.0,11.0,False,26-27-prem-leeds-united-vs-everton
 19,2027-01-02T15:00:00,3.0,,,40.0,False,26-27-prem-arsenal-vs-ipswich-town
 19,2027-01-03T14:00:00,8.0,,,4.0,False,26-27-prem-chelsea-vs-newcastle-united
 19,2027-01-02T15:00:00,17.0,,,54.0,False,26-27-prem-nottingham-forest-vs-fulham
