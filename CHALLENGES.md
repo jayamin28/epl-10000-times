@@ -30,6 +30,8 @@ A build log for [The Premier League, 10,000 times](README.md). Every entry is so
 
 ## Trusting the numbers
 
+**Every check was on the way in.** Six gates test the results before the seasons are played, and the last step confirms the live page updated. Nothing looked at the finished numbers in between. I noticed while writing a video about publishing. No bad number had gone out: all 18 saved gameweeks pass the new check. But that was luck, not a check. The finished files now have to be complete, add up, be possible and match the saved copy before anything is saved or published. Check: `src/eplsim/check_output.py`, `tests/test_check_output.py`.
+
 **The pipeline saved its history, then threw it away every morning.** Each run froze a snapshot of the matchweek so the page could go back in time. The scheduled workflow committed only the latest page, so every deploy would have dropped the earlier weeks. A test now runs the weekly command, lists every file it wrote and fails if the workflow does not keep it. Check: `tests/test_run_week.py`.
 
 **Same data, different answer.** Two files holding the same 100 results gave Liverpool 575 title wins in one run and 540 in the other. The cause: the sources list fixtures in a different order, and the random numbers were dealt out in fixture order. Fixtures are now sorted before any dice are rolled, and a test shuffles the input and demands identical seasons. Check: `tests/test_run_week.py`.

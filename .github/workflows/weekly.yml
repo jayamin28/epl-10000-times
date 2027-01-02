@@ -58,6 +58,11 @@ jobs:
         id: week
         run: python -m eplsim.run_week ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }}
 
+      # The gates inside the run look at the results coming in. This looks at the finished numbers going out,
+      # on every run, before anything is saved or published. A failure stops here and the last good page stays up.
+      - name: Check the numbers before they go out
+        run: python -m eplsim.check_output site
+
       - name: Save the run
         if: steps.week.outputs.changed == 'true'
         run: |

@@ -37,6 +37,9 @@ A scheduled GitHub Action runs this every morning. It publishes only when a new 
 - No finished match is missing its result (postponed matches go in `data/postponed.json`).
 - No result has disappeared since the last run.
 - The test suite passes.
+- The finished numbers hold together: 20 clubs and 10,000 seasons, title chances add to 100% (top four to 4 places, relegation to 3), no club is forecast points it cannot reach, and the page matches the saved copy of that gameweek. Any chance that moves more than 20 points in a week is flagged for a look.
+
+After publishing, the live page is read back and must show that run's data.
 
 If a check fails, the last good page stays up.
 

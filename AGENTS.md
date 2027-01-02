@@ -21,7 +21,8 @@ Where an agent does help:
 3. Reconcile (`data.reconcile`): a data source disagreement goes to the majority, and a tie stops the run. The official feed sets the fixture list and its result stands on its own until another source reports it (flagged single-source); a backup source alone can never add a result.
 4. Gates (`src/eplsim/gates.py`): complete fixture list, two of three sources reachable, no overdue results, no results vanished. A failure stops the run and the last good page stays up.
 5. No new results: stop. Otherwise rebuild any finished gameweek that has no snapshot, then rate every club (Elo since 2010), fit the goals model, play the rest of the season 10,000 times with seed 2026, and count.
-6. Save a snapshot, commit, deploy the page.
+6. Check the finished numbers (`src/eplsim/check_output.py`) as they will be published: complete, adding up, possible, and equal to the saved copy. A failure stops the run before anything is saved; a move over 20 points only warns.
+7. Save a snapshot, commit, deploy the page, then read the live page back to confirm it shows this run.
 
 The data model is in `docs/DATA_MODEL.md`. The challenges met on the way are in `CHALLENGES.md`.
 
