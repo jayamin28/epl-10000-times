@@ -82,8 +82,9 @@ def load_mirror(folder: Path, season: str) -> list[Match]:
 
                 finished = r["finished"].strip().lower() == "true"
                 has_score = r["home_score"] != "" and r["away_score"] != ""
-                if finished != has_score:
-                    raise ValueError(f"finished flag and score disagree: {r['match_id']}")
+                # A score without the finished flag is a match still being played or confirmed: not a result yet.
+                if finished and not has_score:
+                    raise ValueError(f"finished flag without a score: {r['match_id']}")
                 hg = int(float(r["home_score"])) if finished else None
                 ag = int(float(r["away_score"])) if finished else None
                 out.append(Match(season, _gw_number(p), r["kickoff_time"][:10], home, away, hg, ag))

@@ -87,6 +87,14 @@ def test_mirror_rejects_code_that_disagrees_with_match_id(tmp_path):
         load_mirror(tmp_path / "m", "2026-27")
 
 
+def test_mirror_score_without_the_finished_flag_is_not_a_result_yet(tmp_path):
+    """Found on 1 Jan: a run during Leeds v Everton saw 3-0 and finished=False, and one half-updated row
+    stopped the whole run. The official feed's loader already waits for the flag; this one now does too."""
+    _write_mirror(tmp_path / "m", "3.0", "8.0", "26-27-prem-arsenal-vs-chelsea", finished="False", hs="3.0", as_="0.0")
+    (m,) = load_mirror(tmp_path / "m", "2026-27")
+    assert not m.played and m.home_goals is None and m.away_goals is None
+
+
 def test_mirror_rejects_finished_without_score(tmp_path):
     _write_mirror(tmp_path / "m", "3.0", "8.0", "26-27-prem-arsenal-vs-chelsea", finished="True", hs="", as_="")
     with pytest.raises(ValueError, match="finished flag"):
